@@ -251,6 +251,169 @@ function movePlayer(dt){
     }
 
     let oldX=player.x;
-    let 
+    let oldY=player.y;
+
+    player.x+=dx*player.speed*dt;
+    player.x=Math.max(player.radius,Math.min(800-player.radius,player.x));
+
+    if(hitsObstacle(player)){
+        player.x=oldX;
     }
+
+    player.y+=dy*player.speed*dt;
+    player.y=Math.max(player.radius,Math.min(500-player.radius,player.y));
+
+    if(hitsObstacle(player)){
+        player.y=oldY;
+    }
+
+    player.shootTimer-=dt;
+    player.rapidTime=Math.max(0,player.rapidTime-dt);
+    player.shieldTime=Math.max(0,player.shieldTime-dt);
+
+    if(keys[" "] && player.shootTimer<=0){
+        shoot();
+    }
+
 }
+
+function shoot(){
+
+    let angle=Math.atan2(mouse.y-player.y,mouse.x-player.x);
+
+    bullets.push({
+        x:player.x,
+        y:player.y,
+        radius:4,
+        vx:Math.cos(angle)*450,
+        vy:Math.sin(angle)*450
+    });
+
+    player.shootTimer=player.rapidTime>0 ? 0.1 : 0.28;
+
+    playSound(500,0.04);
+
+}
+
+
+// part 9 - updating bullets and enemies
+
+function updateBullets(dt){
+
+    for(let i=bullets.length-1;i>=0;i--){
+
+        let bullet=bullets[i];
+
+        bullet.x+=bullet.vx*dt;
+        bullet.y+=bullet.vy*dt;
+
+        if(
+            bullet.x<0 || bullet.x>800 ||
+            bullet.y<0 || bullet.y>500 ||
+            hitsObstacle(bullet)
+        ){
+            bullets.splice(i,1);
+            continue;
+        }
+
+        for(let j=enemies.length-1;j>=0;j--){
+
+            let enemy=enemies[j];
+
+            if(touching(bullet,enemy)){
+
+                enemy.health--;
+                bullets.splice(i,1);
+
+                if(enemy.health<=0){
+
+                    score+=10;
+                    maybeDropPowerup(enemy.x,enemy.y);
+                    enemies.splice(j,1);
+                    playSound(180,0.07);
+
+                }
+
+                break;
+
+            }
+
+        }
+
+    }
+
+}
+
+function updateEnemies(dt){
+
+    for(let enemy of enemies){
+
+        enemy.hitTimer-=dt;
+
+        let angle=Math.atan2(player.y-enemy.y,player.x-enemy.x);
+
+        enemy.x+=Math.cos(angle)*enemy.speed*dt;
+        enemy.y+=Math.sin(angle)*enemy.speed*dt;
+
+        if(touching(enemy,player) && enemy.hitTimer<=0){
+
+            if(player.shieldTime<=0){
+                player.health-=10;
+                playSound(100,0.1);
+            }
+
+            enemy.hitTimer=1;
+
+        }
+
+    }
+
+}
+
+
+// part 10 - powerups
+
+function maybeDropPowerup(x,y){
+
+    if(Math.random()>0.22)return;
+
+    let types=["health","rapid","shield"];
+
+    powerups.push({
+        x:x,
+        y:y,
+        radius:10,
+        type:types[Math.floor(Math.random()*types.length)]
+    });
+
+}
+
+function updatePowerups(){
+
+    for(let i=powerups.length-1;i>=0;i--){
+
+        let item=powerups[i];
+
+        if(touching(player,item)){
+
+            if(item.type==="health"){
+                player.health+=25;
+            }
+
+            if(item.type==="rapid"){
+                player.rapidTime=8;
+            }
+
+            if(item.type==="shield"){
+                player.shieldTime=5;
+            }
+
+            powerups.splice(i,1);
+            playSound(750,0.15);
+
+        }
+
+    }
+
+}
+            
