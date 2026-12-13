@@ -1,0 +1,32 @@
+body {
+    background: #111;
+    color: white;
+    font-family: sans-serif;
+    text-align: center;
+}
+
+canvas{
+    background: black;
+    border: 1px solid #555;
+    margin-top: 15px;
+    max-width: 100%;
+}
+
+.gameInfo {
+    margin: 10px;
+}
+
+.gameInfo span{
+    margin: 0 15px;
+}
+
+button, input {
+    padding: 7px;
+    margin-top: 10px;
+}
+
+ol {
+    display: inline-block;
+    text-align: left;
+
+}
