@@ -416,4 +416,143 @@ function updatePowerups(){
     }
 
 }
+// parg1 - updating the game information
+
+function updateInfo() {
+        levelText.textContent = "Level: " + level;
+            healthText.textContent = "Health: " + Math.max(0, player.health);
+                scoreText.textContent = "Score: " + score;
+}
+
+
+// part 12 - drawing the game
+
+function drawCircle(object, color) {
+        ctx.fillStyle = color;
+            ctx.beginPath();
+                ctx.arc(object.x, object.y, object.radius, 0, Math.PI * 2);
+                    ctx.fill();
+}
+
+function drawGame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "gray";
+
+                for (let wall of obstacles) {
+                            ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
+                }
+
+                    for (let item of pwerups) {
+                                let color = "green";
+                            
+                                    if (item.type === "rapid") color = "yellow";
+                                        if (item.type === "shield") color = "purple";
+                                    
+                                            drawCircle(item, color);
+                    }
+                
+                    for (let bullet of bullets) {
+                                drawCircle(bullet, "yellow");
+                    }
+                
+                    for (let enemy of enemies) {
+                                drawCircle(enemy, "red");
+                    }
+                
+                    if (player.shieldTime > 0) {
+                                drawCircle(player, "purple");
+                    } else {
+                                drawCircle(player, "deepskyblue");
+                    }
+}
+
+// part 13 - saving and showing high scores
+
+function loadScores() {
+        try {
+                    let scores = JSON.parse(localStorage.getItem("lastWaveScores") || "[]");
+                            return Array.isArray(scores) ? scores : [];
+        } catch (error) {
+                    return [];
+        }
+}
+
+function showScores() {
+        highScores.textContent = "";
+
+            for (let entry of loadScores()) {
+                        let item = document.createElement("li");
+                                item.textContent = entry.name + ": " + entry.score;
+                                        highScores.appendChild(item);
+            }
+        }
+
+        function endGame() {
+                running = false;
+                    startButton.disabled = false;
+                        message.textContent = "Game over! Score: " + score;
+
+                            let scores = loadScores();
+                                let name = nameInput.value.trim() || "Player";
+
+                                    scores.push({ name: name, score: score });
+
+                                        scores.sort(function (a, b) {
+                                                    return b.score - a.score;
+        });
+    
+        try {
+                    localStorage.setItem("lastWaveScores", JSON.stringify(scores.slice(0, 10)));
+        } catch (error) {
+                    console.log("Could not save high scores");
+        }
+    
+        showScores();
+        }
+    
+    
+    // part 14 - running the game
+    
+function gameLoop(time) {
+        if (!running) return;
+    
+        let dt = Math.min((time - lastTime) / 1000, 0.05);
+        lastTime = time;
+    
+        movePlayer(dt);
+        updateBullets(dt);
+        updateEnemies(dt);
+        updatePowerups();
+        updateInfo();
+        drawGame();
+    
+        if (player.health <= 0) {
+                    endGame();
+                        return;
+        }
+    
+        if (enemies.length === 0) {
+                    nextLevelTimer += dt;
+                        message.textContent = "Wave cleared! Next wave incoming...";
+                    
+                            if (nextLevelTimer >= 2) {
+                                            level++;
+                                                        nextLevelTimer = 0;
+                                                                    makeLevel();
+                                                                                message.textContent = "Survive the wave!";
+                                                                                            updateInfo();
+                            }
+        }
+
+            requestAnimationFrame(gameLoop);
+}
+
+showScores();
+                            
+        
+
+
+                
+
             
