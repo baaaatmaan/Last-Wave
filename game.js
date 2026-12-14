@@ -443,7 +443,7 @@ function drawGame() {
                             ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
                 }
 
-                    for (let item of pwerups) {
+                    for (let item of powerups) {
                                 let color = "green";
                             
                                     if (item.type === "rapid") color = "yellow";
