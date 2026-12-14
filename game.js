@@ -134,7 +134,7 @@ function playSound(frequency,duration){
         oscillator.stop(audioContext.currentTime+duration);
 
     }catch(error){
-        console.log("Sound isn't available"):;
+        console.log("Sound isn't available");
     }
 
 }
